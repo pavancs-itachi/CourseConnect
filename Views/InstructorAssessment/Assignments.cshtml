@@ -1,0 +1,29 @@
+@model AssignmentsViewModel
+@{ ViewData["Title"] = "Manage assignments"; var c = Model.Course; }
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-controller="Instructor" asp-action="Courses">My courses</a></li><li class="breadcrumb-item"><a asp-controller="InstructorContent" asp-action="Index" asp-route-courseId="@c.CourseId">@c.Title</a></li><li class="breadcrumb-item active">Assignments</li></ol></nav>
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Assignments</h1><a class="btn btn-primary btn-sm" asp-action="CreateAssignment" asp-route-courseId="@c.CourseId"><i class="bi bi-plus-lg me-1"></i>New assignment</a></div>
+@if (!Model.Assignments.Any())
+{
+    <div class="card"><div class="cc-empty"><i class="bi bi-clipboard-x"></i><p class="mt-2 mb-0">No assignments yet.</p></div></div>
+}
+else
+{
+    <div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+        <thead class="table-light"><tr><th>Title</th><th>Due (UTC)</th><th>Max marks</th><th>Submissions</th><th>Graded</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.Assignments)
+        {
+            <tr>
+                <td class="fw-semibold">@r.Assignment.Title</td>
+                <td>@r.Assignment.DueDate.ToString("dd MMM yyyy HH:mm")@if (r.Assignment.DueDate < DateTime.UtcNow) { <span class="badge text-bg-secondary ms-1">Closed</span> }</td>
+                <td>@r.Assignment.MaximumMarks.ToString("0.##")</td><td>@r.SubmissionCount</td><td>@r.GradedCount / @r.SubmissionCount</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Submissions" asp-route-assignmentId="@r.Assignment.AssignmentId">Submissions</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="EditAssignment" asp-route-id="@r.Assignment.AssignmentId">Edit</a>
+                    <form asp-action="DeleteAssignment" asp-route-id="@r.Assignment.AssignmentId" method="post" class="d-inline" data-confirm="Delete this assignment?"><button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete"><i class="bi bi-trash"></i></button></form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table></div></div>
+}

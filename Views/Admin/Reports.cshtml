@@ -1,0 +1,36 @@
+@model ReportsViewModel
+@{ ViewData["Title"] = "Reports and analytics"; }
+<h1 class="h3 mb-3">Reports &amp; analytics</h1>
+<div class="row g-3 mb-4">
+    <div class="col-md-6"><div class="card cc-stat"><div class="card-body"><div class="h3 mb-0">@Model.TotalCompletions</div><div class="small text-muted">Course completions</div></div></div></div>
+    <div class="col-md-6"><div class="card cc-stat"><div class="card-body"><div class="h3 mb-0">@Model.AverageProgress.ToString("0.#")%</div><div class="small text-muted">Average learner progress</div></div></div></div>
+</div>
+<div class="row g-4 mb-4">
+    <div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h5">Enrollments (12 months)</h2><div class="cc-chart"><canvas id="enr" role="img" aria-label="Enrollments per month"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h5">New users (12 months)</h2><div class="cc-chart"><canvas id="usr" role="img" aria-label="New users per month"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h5">Courses by category</h2><div class="cc-chart"><canvas id="cat" role="img" aria-label="Courses by category"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h5">Completion rate by difficulty (%)</h2><div class="cc-chart"><canvas id="dif" role="img" aria-label="Completion rate by difficulty"></canvas></div></div></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7"><div class="card"><div class="card-body">
+        <h2 class="h5">Top courses</h2>
+        @if (!Model.TopCourses.Any()) { <p class="text-muted small mb-0">No published courses yet.</p> }
+        else {<table class="table table-sm mb-0"><thead><tr><th>Course</th><th>Category</th><th>Students</th><th>Avg progress</th></tr></thead><tbody>
+            @foreach (var c in Model.TopCourses) { <tr><td>@c.Title</td><td>@c.CategoryName</td><td>@c.Enrollments</td><td>@c.AverageProgress.ToString("0.#")%</td></tr> }
+        </tbody></table>}
+    </div></div></div>
+    <div class="col-lg-5"><div class="card"><div class="card-body">
+        <h2 class="h5">Platform activity</h2>
+        @foreach (var a in Model.RecentActivity) { <div class="border-bottom py-2 small"><i class="bi @a.Icon text-primary me-2"></i>@a.Text<div class="text-muted">@a.When.ToString("dd MMM yyyy HH:mm") UTC</div></div> }
+        @if (!Model.RecentActivity.Any()) { <p class="text-muted small mb-0">No activity yet.</p> }
+    </div></div></div>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        ccChart("enr", "line", @Json.Serialize(Model.EnrollmentsPerMonth.Labels), @Json.Serialize(Model.EnrollmentsPerMonth.Values), "Enrollments");
+        ccChart("usr", "bar", @Json.Serialize(Model.NewUsersPerMonth.Labels), @Json.Serialize(Model.NewUsersPerMonth.Values), "New users");
+        ccChart("cat", "doughnut", @Json.Serialize(Model.CoursesByCategory.Labels), @Json.Serialize(Model.CoursesByCategory.Values), "Courses");
+        ccChart("dif", "bar", @Json.Serialize(Model.CompletionByDifficulty.Labels), @Json.Serialize(Model.CompletionByDifficulty.Values), "Completion %");
+    </script>
+}

@@ -1,0 +1,31 @@
+@model List<EnrolledCourseItem>
+@{ ViewData["Title"] = "Learning progress"; }
+<h1 class="h3 mb-3">Learning progress</h1>
+@if (!Model.Any())
+{
+    <div class="card"><div class="cc-empty"><i class="bi bi-graph-up"></i><p class="mt-2 mb-0">Enroll in a course to start tracking your progress.</p></div></div>
+}
+else
+{
+    <div class="card"><div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr><th>Course</th><th style="min-width:180px">Progress</th><th>Lessons</th><th>Quizzes passed</th><th>Assignments</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td><a asp-controller="Learn" asp-action="Course" asp-route-id="@c.CourseId" class="fw-semibold text-decoration-none">@c.Title</a></td>
+                    <td>
+                        <div class="progress" role="progressbar" aria-valuenow="@c.Progress" aria-valuemin="0" aria-valuemax="100" style="height:8px"><div class="progress-bar" style="width:@c.Progress.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+                        <span class="small text-muted">@c.Progress.ToString("0.#")%</span>
+                    </td>
+                    <td>@c.CompletedLessons / @c.TotalLessons</td>
+                    <td>@c.QuizzesPassed / @c.TotalQuizzes</td>
+                    <td>@c.AssignmentsSubmitted / @c.TotalAssignments</td>
+                    <td>@if (c.IsCompleted) { <span class="badge text-bg-success">Completed</span> } else { <span class="badge text-bg-primary">In progress</span> }</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div></div>
+}

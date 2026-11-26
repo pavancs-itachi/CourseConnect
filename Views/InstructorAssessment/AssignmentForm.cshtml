@@ -1,0 +1,19 @@
+@model AssignmentFormViewModel
+@{ var isNew = Model.AssignmentId == 0; ViewData["Title"] = isNew ? "New assignment" : "Edit assignment"; }
+<div class="row justify-content-center"><div class="col-lg-7">
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+    <div class="card"><div class="card-body p-4">
+        <form asp-action="@(isNew ? "CreateAssignment" : "EditAssignment")" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="AssignmentId" /><input type="hidden" asp-for="CourseId" />
+            <div class="mb-3"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger small"></span></div>
+            <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" rows="6" class="form-control"></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+            <div class="row">
+                <div class="col-md-7 mb-3"><label asp-for="DueDate" class="form-label"></label><input asp-for="DueDate" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" /><span asp-validation-for="DueDate" class="text-danger small"></span></div>
+                <div class="col-md-5 mb-3"><label asp-for="MaximumMarks" class="form-label"></label><input asp-for="MaximumMarks" class="form-control" /><span asp-validation-for="MaximumMarks" class="text-danger small"></span></div>
+            </div>
+            <button class="btn btn-primary" type="submit">@(isNew ? "Create assignment" : "Save changes")</button>
+            <a class="btn btn-outline-secondary" asp-action="Assignments" asp-route-courseId="@Model.CourseId">Cancel</a>
+        </form>
+    </div></div>
+</div></div>

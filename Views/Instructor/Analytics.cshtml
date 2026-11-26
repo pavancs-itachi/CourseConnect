@@ -1,0 +1,43 @@
+@model CourseAnalyticsViewModel
+@{ ViewData["Title"] = "Course analytics"; }
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-action="Courses">My courses</a></li><li class="breadcrumb-item active">@Model.Course.Title</li></ol></nav>
+<h1 class="h3 mb-3">Course analytics</h1>
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card cc-stat"><div class="card-body"><div class="h3 mb-0">@Model.EnrollmentCount</div><div class="small text-muted">Enrolled students</div></div></div></div>
+    <div class="col-md-4"><div class="card cc-stat"><div class="card-body"><div class="h3 mb-0">@Model.CompletedCount</div><div class="small text-muted">Completed the course</div></div></div></div>
+    <div class="col-md-4"><div class="card cc-stat"><div class="card-body"><div class="h3 mb-0">@Model.AverageProgress.ToString("0.#")%</div><div class="small text-muted">Average progress</div></div></div></div>
+</div>
+<div class="row g-4 mb-4">
+    <div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h5">Enrollments (last 6 months)</h2><div class="cc-chart"><canvas id="trend" role="img" aria-label="Enrollment trend"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h5">Student progress distribution</h2><div class="cc-chart"><canvas id="buckets" role="img" aria-label="Progress distribution"></canvas></div></div></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+        <h2 class="h5">Quiz performance</h2>
+        @if (!Model.Quizzes.Any()) { <p class="text-muted small mb-0">No quizzes yet.</p> }
+        else {<table class="table table-sm mb-0"><thead><tr><th>Quiz</th><th>Attempts</th><th>Avg score</th><th>Pass rate</th></tr></thead><tbody>
+            @foreach (var q in Model.Quizzes) { <tr><td>@q.Title</td><td>@q.Attempts</td><td>@q.AveragePercentage.ToString("0.#")%</td><td>@q.PassRate.ToString("0.#")%</td></tr> }
+        </tbody></table>}
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+        <h2 class="h5">Assignment performance</h2>
+        @if (!Model.Assignments.Any()) { <p class="text-muted small mb-0">No assignments yet.</p> }
+        else {<table class="table table-sm mb-0"><thead><tr><th>Assignment</th><th>Submitted</th><th>Graded</th><th>Avg score</th></tr></thead><tbody>
+            @foreach (var a in Model.Assignments) { <tr><td>@a.Title</td><td>@a.Submissions</td><td>@a.Graded</td><td>@a.AveragePercentage.ToString("0.#")%</td></tr> }
+        </tbody></table>}
+    </div></div></div>
+    <div class="col-12"><div class="card"><div class="card-body">
+        <div class="d-flex justify-content-between"><h2 class="h5">Top students by progress</h2><a asp-action="Enrollments" asp-route-id="@Model.Course.CourseId" class="small">All students</a></div>
+        @if (!Model.TopStudents.Any()) { <p class="text-muted small mb-0">No students yet.</p> }
+        else {<table class="table table-sm mb-0"><thead><tr><th>Student</th><th>Progress</th><th>Status</th></tr></thead><tbody>
+            @foreach (var s in Model.TopStudents) { <tr><td>@s.FullName</td><td>@s.Progress.ToString("0.#")%</td><td>@(s.IsCompleted ? "Completed" : "In progress")</td></tr> }
+        </tbody></table>}
+    </div></div></div>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        ccChart("trend", "line", @Json.Serialize(Model.EnrollmentTrend.Labels), @Json.Serialize(Model.EnrollmentTrend.Values), "Enrollments");
+        ccChart("buckets", "bar", @Json.Serialize(Model.ProgressBuckets.Labels), @Json.Serialize(Model.ProgressBuckets.Values), "Students");
+    </script>
+}

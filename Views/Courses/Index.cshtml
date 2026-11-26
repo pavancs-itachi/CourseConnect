@@ -1,0 +1,51 @@
+@model CatalogViewModel
+@{ ViewData["Title"] = "Course catalog"; }
+<div class="container-xl py-4">
+    <h1 class="h3 mb-3">Course catalog</h1>
+    <form method="get" asp-action="Index" class="card card-body mb-4" role="search">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="search" class="form-label small mb-1">Search</label>
+                <input id="search" type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search by title or topic" />
+            </div>
+            <div class="col-md-3">
+                <label for="categoryId" class="form-label small mb-1">Category</label>
+                <select id="categoryId" name="categoryId" class="form-select">
+                    <option value="">All categories</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.CategoryId" selected="@(Model.CategoryId == c.CategoryId)">@c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="difficulty" class="form-label small mb-1">Difficulty</label>
+                <select id="difficulty" name="difficulty" class="form-select">
+                    <option value="">Any</option>
+                    @foreach (var d in Enum.GetValues<DifficultyLevel>())
+                    {
+                        <option value="@d" selected="@(Model.Difficulty == d)">@d</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit" data-no-loading><i class="bi bi-funnel me-1"></i>Filter</button></div>
+        </div>
+    </form>
+
+    <p class="text-muted small">@Model.Courses.TotalCount course@(Model.Courses.TotalCount == 1 ? "" : "s") found</p>
+    @if (!Model.Courses.Any())
+    {
+        <div class="card"><div class="cc-empty"><i class="bi bi-search"></i><p class="mt-2 mb-0">No courses match your filters.</p><a asp-action="Index" class="btn btn-link">Clear filters</a></div></div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+            @foreach (var c in Model.Courses)
+            {
+                <div class="col">@await Html.PartialAsync("_CourseCard", c)</div>
+            }
+        </div>
+        @await Html.PartialAsync("_Pager", new PagerViewModel(Model.Courses.PageIndex, Model.Courses.TotalPages, "Index", "Courses",
+            new Dictionary<string, object> { ["search"] = Model.Search, ["categoryId"] = Model.CategoryId, ["difficulty"] = Model.Difficulty }))
+    }
+</div>

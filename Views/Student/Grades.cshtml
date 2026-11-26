@@ -1,0 +1,30 @@
+@model List<GradeItem>
+@{ ViewData["Title"] = "Grades and feedback"; }
+<h1 class="h3 mb-3">Grades &amp; feedback</h1>
+@if (!Model.Any())
+{
+    <div class="card"><div class="cc-empty"><i class="bi bi-award"></i><p class="mt-2 mb-0">No graded work yet. Complete quizzes and assignments to see results here.</p></div></div>
+}
+else
+{
+    <div class="card"><div class="table-responsive">
+        <table class="table mb-0">
+            <thead class="table-light"><tr><th>Type</th><th>Title</th><th>Course</th><th>Score</th><th>%</th><th>Result</th><th>Feedback</th><th>Date (UTC)</th></tr></thead>
+            <tbody>
+            @foreach (var g in Model)
+            {
+                <tr>
+                    <td><span class="badge text-bg-light border">@g.Kind</span></td>
+                    <td class="fw-semibold">@g.Title</td>
+                    <td>@g.CourseTitle</td>
+                    <td class="text-nowrap">@g.Score.ToString("0.##") / @g.Max.ToString("0.##")</td>
+                    <td>@g.Percentage.ToString("0.#")%</td>
+                    <td>@if (g.Passed.HasValue) { <span class="badge text-bg-@(g.Passed.Value ? "success" : "danger")">@(g.Passed.Value ? "Passed" : "Not passed")</span> } else { <span>-</span> }</td>
+                    <td style="max-width:260px">@(string.IsNullOrEmpty(g.Feedback) ? "-" : g.Feedback)</td>
+                    <td class="text-nowrap small">@g.Date.ToString("dd MMM yyyy HH:mm")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div></div>
+}

@@ -1,0 +1,28 @@
+@model SubmissionsViewModel
+@{ ViewData["Title"] = "Review submissions"; var a = Model.Assignment; }
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-controller="Instructor" asp-action="Courses">My courses</a></li><li class="breadcrumb-item"><a asp-action="Assignments" asp-route-courseId="@a.CourseId">Assignments</a></li><li class="breadcrumb-item active">@a.Title</li></ol></nav>
+<h1 class="h3">@a.Title</h1>
+<p class="text-muted">Due @a.DueDate.ToString("dd MMM yyyy HH:mm") UTC &middot; max @a.MaximumMarks.ToString("0.##") marks &middot; @Model.Submissions.Count of @Model.EnrolledCount enrolled students submitted</p>
+@if (!Model.Submissions.Any())
+{
+    <div class="card"><div class="cc-empty"><i class="bi bi-inbox"></i><p class="mt-2 mb-0">No submissions yet.</p></div></div>
+}
+else
+{
+    <div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+        <thead class="table-light"><tr><th>Student</th><th>Submitted (UTC)</th><th>Status</th><th>Attachment</th><th>Marks</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Submissions)
+        {
+            <tr>
+                <td class="fw-semibold">@s.Student.FullName<div class="small text-muted fw-normal">@s.Student.Email</div></td>
+                <td>@s.SubmittedAt.ToString("dd MMM yyyy HH:mm")@if (s.IsLate) { <span class="badge text-bg-danger ms-1">Late</span> }</td>
+                <td>@if (s.MarksAwarded.HasValue) { <span class="badge text-bg-success">Graded</span> } else { <span class="badge text-bg-warning">Needs grading</span> }</td>
+                <td>@if (!string.IsNullOrEmpty(s.AttachmentPath)) { <a asp-controller="Files" asp-action="Submission" asp-route-id="@s.SubmissionId"><i class="bi bi-paperclip"></i> Download</a> } else { <span class="text-muted">-</span> }</td>
+                <td>@(s.MarksAwarded.HasValue ? $"{s.MarksAwarded:0.##}/{a.MaximumMarks:0.##}" : "-")</td>
+                <td class="text-end"><a class="btn btn-sm btn-primary" asp-action="Grade" asp-route-id="@s.SubmissionId">@(s.MarksAwarded.HasValue ? "Edit grade" : "Grade")</a></td>
+            </tr>
+        }
+        </tbody>
+    </table></div></div>
+}

@@ -1,0 +1,52 @@
+@functions {
+    string Active(string controller, string action = null)
+    {
+        var c = ViewContext.RouteData.Values["controller"]?.ToString();
+        var a = ViewContext.RouteData.Values["action"]?.ToString();
+        return string.Equals(c, controller, StringComparison.OrdinalIgnoreCase) &&
+               (action == null || string.Equals(a, action, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+    }
+}
+<div class="p-3">
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="cc-side-title">Administration</div>
+        <nav class="nav flex-column">
+            <a class="nav-link @Active("Admin", "Dashboard")" asp-controller="Admin" asp-action="Dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a class="nav-link @Active("Admin", "Users")" asp-controller="Admin" asp-action="Users"><i class="bi bi-people"></i> Manage users</a>
+            <a class="nav-link @Active("Admin", "Courses")" asp-controller="Admin" asp-action="Courses"><i class="bi bi-journal-text"></i> Manage courses</a>
+            <a class="nav-link @Active("Admin", "CourseApproval")" asp-controller="Admin" asp-action="CourseApproval"><i class="bi bi-patch-check"></i> Course approval</a>
+            <a class="nav-link @Active("Admin", "Categories")" asp-controller="Admin" asp-action="Categories"><i class="bi bi-tags"></i> Categories</a>
+            <a class="nav-link @Active("Admin", "Reports")" asp-controller="Admin" asp-action="Reports"><i class="bi bi-bar-chart-line"></i> Reports</a>
+            <a class="nav-link @Active("Admin", "Settings")" asp-controller="Admin" asp-action="Settings"><i class="bi bi-gear"></i> Settings</a>
+        </nav>
+    }
+    else if (User.IsInRole("Instructor"))
+    {
+        <div class="cc-side-title">Instructor</div>
+        <nav class="nav flex-column">
+            <a class="nav-link @Active("Instructor", "Dashboard")" asp-controller="Instructor" asp-action="Dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a class="nav-link @Active("Instructor", "Courses")" asp-controller="Instructor" asp-action="Courses"><i class="bi bi-journal-text"></i> My courses</a>
+            <a class="nav-link @Active("Instructor", "CreateCourse")" asp-controller="Instructor" asp-action="CreateCourse"><i class="bi bi-plus-circle"></i> Create course</a>
+        </nav>
+    }
+    else if (User.IsInRole("Student"))
+    {
+        <div class="cc-side-title">Student</div>
+        <nav class="nav flex-column">
+            <a class="nav-link @Active("Student", "Dashboard")" asp-controller="Student" asp-action="Dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a class="nav-link @Active("Student", "MyCourses")" asp-controller="Student" asp-action="MyCourses"><i class="bi bi-collection-play"></i> My courses</a>
+            <a class="nav-link @Active("Courses")" asp-controller="Courses" asp-action="Index"><i class="bi bi-search"></i> Browse courses</a>
+            <a class="nav-link @Active("Student", "Assignments")" asp-controller="Student" asp-action="Assignments"><i class="bi bi-clipboard-check"></i> Assignments</a>
+            <a class="nav-link @Active("Student", "Grades")" asp-controller="Student" asp-action="Grades"><i class="bi bi-award"></i> Grades &amp; feedback</a>
+            <a class="nav-link @Active("Student", "Progress")" asp-controller="Student" asp-action="Progress"><i class="bi bi-graph-up"></i> Learning progress</a>
+            <a class="nav-link @Active("Student", "History")" asp-controller="Student" asp-action="History"><i class="bi bi-clock-history"></i> Learning history</a>
+        </nav>
+    }
+    <div class="cc-side-title mt-4">Account</div>
+    <nav class="nav flex-column">
+        <a class="nav-link @Active("Account", "Profile")" asp-controller="Account" asp-action="Profile"><i class="bi bi-person"></i> My profile</a>
+        <a class="nav-link @Active("Account", "Notifications")" asp-controller="Account" asp-action="Notifications"><i class="bi bi-bell"></i> Notifications</a>
+        <a class="nav-link @Active("Account", "ChangePassword")" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key"></i> Change password</a>
+    </nav>
+</div>

@@ -1,0 +1,16 @@
+@model ModuleFormViewModel
+@{ ViewData["Title"] = "Edit module"; }
+<div class="row justify-content-center"><div class="col-lg-6">
+    <h1 class="h3 mb-3">Edit module</h1>
+    <div class="card"><div class="card-body p-4">
+        <form asp-action="EditModule" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="ModuleId" /><input type="hidden" asp-for="CourseId" />
+            <div class="mb-3"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger small"></span></div>
+            <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" rows="3" class="form-control"></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+            <div class="mb-3"><label asp-for="DisplayOrder" class="form-label"></label><input asp-for="DisplayOrder" class="form-control" /><span asp-validation-for="DisplayOrder" class="text-danger small"></span></div>
+            <button class="btn btn-primary" type="submit">Save</button>
+            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-courseId="@Model.CourseId">Cancel</a>
+        </form>
+    </div></div>
+</div></div>

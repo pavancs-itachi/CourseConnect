@@ -1,0 +1,39 @@
+@model QuestionsViewModel
+@{ ViewData["Title"] = "Quiz questions"; var q = Model.Quiz; var ready = Model.Questions.Any() && q.PassingMarks <= q.TotalMarks; }
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-controller="Instructor" asp-action="Courses">My courses</a></li><li class="breadcrumb-item"><a asp-action="Quizzes" asp-route-courseId="@Model.Course.CourseId">Quizzes</a></li><li class="breadcrumb-item active">@q.Title</li></ol></nav>
+<h1 class="h3">@q.Title</h1>
+<p class="text-muted">@Model.Questions.Count question(s) &middot; total <strong>@q.TotalMarks</strong> marks &middot; pass mark <strong>@q.PassingMarks</strong> &middot; @q.MaximumAttempts attempt(s)</p>
+@if (!ready)
+{
+    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i>Students cannot take this quiz yet: @(Model.Questions.Any() ? "the pass mark is higher than the total marks - lower it in the quiz settings or add questions." : "add at least one question.")</div>
+}
+<div class="row g-4">
+    <div class="col-lg-7">
+        @if (!Model.Questions.Any()) { <div class="card"><div class="cc-empty"><i class="bi bi-question-circle"></i><p class="mt-2 mb-0">No questions yet.</p></div></div> }
+        @{ var n = 0; }
+        @foreach (var item in Model.Questions)
+        {
+            n++;
+            <div class="card mb-3"><div class="card-body">
+                <div class="d-flex justify-content-between"><strong>@n. @item.QuestionText</strong><span class="badge text-bg-light border">@item.Marks mark@(item.Marks == 1 ? "" : "s")</span></div>
+                <ul class="list-unstyled small mt-2 mb-2">
+                    <li class="@(item.CorrectOption == "A" ? "text-success fw-semibold" : "")">A. @item.OptionA @(item.CorrectOption == "A" ? "✓" : "")</li>
+                    <li class="@(item.CorrectOption == "B" ? "text-success fw-semibold" : "")">B. @item.OptionB @(item.CorrectOption == "B" ? "✓" : "")</li>
+                    <li class="@(item.CorrectOption == "C" ? "text-success fw-semibold" : "")">C. @item.OptionC @(item.CorrectOption == "C" ? "✓" : "")</li>
+                    <li class="@(item.CorrectOption == "D" ? "text-success fw-semibold" : "")">D. @item.OptionD @(item.CorrectOption == "D" ? "✓" : "")</li>
+                </ul>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="EditQuestion" asp-route-id="@item.QuestionId">Edit</a>
+                <form asp-action="DeleteQuestion" asp-route-id="@item.QuestionId" method="post" class="d-inline" data-confirm="Remove this question?"><button class="btn btn-sm btn-outline-danger" type="submit">Remove</button></form>
+            </div></div>
+        }
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <h2 class="h5">Add a question</h2>
+            <form asp-action="AddQuestion" method="post" novalidate>
+                @await Html.PartialAsync("_QuestionFields", Model.Form)
+                <button class="btn btn-primary w-100" type="submit">Add question</button>
+            </form>
+        </div></div>
+    </div>
+</div>

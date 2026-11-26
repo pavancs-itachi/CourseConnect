@@ -1,0 +1,40 @@
+@model AdminCoursesViewModel
+@{ ViewData["Title"] = "Course approval"; }
+<h1 class="h3 mb-2">Course approval</h1>
+@if (!Model.ModerationEnabled)
+{
+    <div class="alert alert-info"><i class="bi bi-info-circle me-1"></i>Moderation is currently <strong>off</strong>: courses publish immediately. Turn it on in <a asp-action="Settings">Settings</a>.</div>
+}
+@if (!Model.Courses.Any())
+{
+    <div class="card"><div class="cc-empty"><i class="bi bi-patch-check"></i><p class="mt-2 mb-0">No courses are waiting for review.</p></div></div>
+}
+else
+{
+    @foreach (var c in Model.Courses)
+    {
+        <div class="card mb-3"><div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+                <div>
+                    <h2 class="h5 mb-1">@c.Title <span class="badge text-bg-@UiHelpers.StatusBadge(c.Status)">@UiHelpers.StatusText(c.Status)</span></h2>
+                    <div class="small text-muted">by @c.InstructorName &middot; @c.CategoryName &middot; @c.LessonCount lesson(s) &middot; created @c.CreatedAt.ToString("dd MMM yyyy")</div>
+                    @if (!string.IsNullOrEmpty(c.ModerationNote)) { <div class="small mt-1"><strong>Reason:</strong> @c.ModerationNote</div> }
+                </div>
+                <a class="btn btn-sm btn-outline-primary align-self-start" asp-controller="Courses" asp-action="Details" asp-route-id="@c.CourseId">Preview</a>
+            </div>
+            @if (c.Status == CourseStatus.PendingApproval)
+            {
+                <hr />
+                <div class="d-flex flex-wrap gap-2 align-items-start">
+                    <form asp-action="Approve" asp-route-id="@c.CourseId" method="post"><input type="hidden" name="returnTo" value="approval" /><button class="btn btn-success" type="submit"><i class="bi bi-check-lg me-1"></i>Approve &amp; publish</button></form>
+                    <form asp-action="Reject" asp-route-id="@c.CourseId" method="post" class="d-flex gap-2 flex-grow-1">
+                        <input type="hidden" name="returnTo" value="approval" />
+                        <input type="text" name="note" class="form-control" placeholder="Reason for rejection (required)" maxlength="500" required aria-label="Rejection reason" />
+                        <button class="btn btn-outline-danger text-nowrap" type="submit">Reject</button>
+                    </form>
+                </div>
+            }
+        </div></div>
+    }
+    @await Html.PartialAsync("_Pager", new PagerViewModel(Model.Courses.PageIndex, Model.Courses.TotalPages, "CourseApproval", "Admin"))
+}

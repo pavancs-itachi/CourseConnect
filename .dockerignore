@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.git/
+*.user
+*.db-shm
+*.db-wal
+App_Data/*
+!App_Data/.gitkeep
+wwwroot/uploads/images/*
+!wwwroot/uploads/images/.gitkeep

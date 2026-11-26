@@ -1,0 +1,24 @@
+@model CourseConnect.ViewComponents.NotificationBellModel
+<div class="dropdown">
+    <a class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications (@Model.Unread unread)">
+        <i class="bi bi-bell fs-5"></i>
+        @if (Model.Unread > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.65rem">@Model.Unread</span>
+        }
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end p-0" style="min-width:300px">
+        <li class="px-3 py-2 fw-semibold border-bottom">Notifications</li>
+        @if (!Model.Recent.Any())
+        {
+            <li class="px-3 py-3 text-muted small">You have no notifications yet.</li>
+        }
+        @foreach (var n in Model.Recent)
+        {
+            <li class="px-3 py-2 border-bottom small @(n.IsRead ? "text-muted" : "fw-semibold")">
+                @n.Message<div class="text-muted fw-normal">@n.CreatedAt.ToString("dd MMM, HH:mm") UTC</div>
+            </li>
+        }
+        <li><a class="dropdown-item text-center small py-2" asp-controller="Account" asp-action="Notifications">View all</a></li>
+    </ul>
+</div>

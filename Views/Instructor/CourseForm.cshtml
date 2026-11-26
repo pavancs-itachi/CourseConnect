@@ -1,0 +1,30 @@
+@model CourseFormViewModel
+@{
+    var isNew = Model.CourseId == 0;
+    ViewData["Title"] = isNew ? "Create course" : "Edit course";
+}
+<div class="row justify-content-center"><div class="col-xl-8">
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+    <div class="card"><div class="card-body p-4">
+        <form asp-action="@(isNew ? "CreateCourse" : "EditCourse")" method="post" enctype="multipart/form-data" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="CourseId" />
+            <div class="mb-3"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger small"></span></div>
+            <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" rows="5" class="form-control"></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+            <div class="row">
+                <div class="col-md-6 mb-3"><label asp-for="CategoryId" class="form-label"></label>
+                    <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select"><option value="0">Select a category...</option></select>
+                    <span asp-validation-for="CategoryId" class="text-danger small"></span></div>
+                <div class="col-md-6 mb-3"><label asp-for="DifficultyLevel" class="form-label"></label>
+                    <select asp-for="DifficultyLevel" asp-items="Html.GetEnumSelectList<DifficultyLevel>()" class="form-select"></select></div>
+            </div>
+            <div class="mb-3"><label asp-for="LearningObjectives" class="form-label"></label><textarea asp-for="LearningObjectives" rows="4" class="form-control" placeholder="Understand the basics&#10;Build a small project"></textarea><span asp-validation-for="LearningObjectives" class="text-danger small"></span></div>
+            <div class="mb-3"><label asp-for="Thumbnail" class="form-label"></label>
+                @if (!string.IsNullOrEmpty(Model.ExistingThumbnailPath)) { <div class="mb-2"><img src="@Model.ExistingThumbnailPath" alt="Current thumbnail" style="max-height:100px" class="rounded border" /></div> }
+                <input asp-for="Thumbnail" type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                <div class="form-text">JPG, PNG, GIF or WebP, up to 2 MB.</div><span asp-validation-for="Thumbnail" class="text-danger small"></span></div>
+            <button type="submit" class="btn btn-primary">@(isNew ? "Create course" : "Save changes")</button>
+            <a class="btn btn-outline-secondary" asp-action="Courses">Cancel</a>
+        </form>
+    </div></div>
+</div></div>

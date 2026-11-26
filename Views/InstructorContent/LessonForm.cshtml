@@ -1,0 +1,57 @@
+@model LessonFormViewModel
+@{
+    var isNew = Model.LessonId == 0;
+    ViewData["Title"] = isNew ? "Add lesson" : "Edit lesson";
+}
+<div class="row justify-content-center"><div class="col-xl-8">
+    <h1 class="h3">@ViewData["Title"]</h1>
+    <p class="text-muted">Module: @Model.ModuleTitle</p>
+    <div class="card"><div class="card-body p-4">
+        <form asp-action="@(isNew ? "CreateLesson" : "EditLesson")" method="post" enctype="multipart/form-data" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="LessonId" /><input type="hidden" asp-for="ModuleId" /><input type="hidden" asp-for="CourseId" />
+            <div class="mb-3"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger small"></span></div>
+            <div class="row">
+                <div class="col-md-8 mb-3"><label asp-for="ContentType" class="form-label"></label>
+                    <select asp-for="ContentType" asp-items="Html.GetEnumSelectList<LessonContentType>()" class="form-select" id="contentType"></select></div>
+                <div class="col-md-4 mb-3"><label asp-for="DisplayOrder" class="form-label"></label><input asp-for="DisplayOrder" class="form-control" /><span asp-validation-for="DisplayOrder" class="text-danger small"></span></div>
+            </div>
+
+            <div class="mb-3" id="grpContent"><label asp-for="Content" class="form-label"></label><textarea asp-for="Content" rows="10" class="form-control"></textarea>
+                <div class="form-text">Plain text. Line breaks are preserved. (HTML is not rendered, for safety.)</div><span asp-validation-for="Content" class="text-danger small"></span></div>
+
+            <div class="mb-3" id="grpUrl"><label asp-for="ResourceUrl" class="form-label"></label><input asp-for="ResourceUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+                <div class="form-text" id="urlHelp">YouTube and Vimeo links are embedded; other http(s) links open in a new tab.</div><span asp-validation-for="ResourceUrl" class="text-danger small"></span></div>
+
+            <div class="mb-3" id="grpFile"><label asp-for="MaterialFile" class="form-label"></label>
+                @if (!string.IsNullOrEmpty(Model.ExistingResource))
+                {
+                    <div class="small mb-1"><i class="bi bi-paperclip"></i> Current: @(VideoEmbed_IsUrl(Model.ExistingResource) ? Model.ExistingResource : "uploaded file (kept unless you upload a new one)")</div>
+                }
+                <input asp-for="MaterialFile" type="file" class="form-control" accept=".pdf,.txt,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.jpg,.jpeg,.png" />
+                <div class="form-text">PDF, Office documents, TXT, ZIP or images, up to 10 MB. Files are only available to enrolled students.</div>
+                <span asp-validation-for="MaterialFile" class="text-danger small"></span></div>
+
+            <button class="btn btn-primary" type="submit">@(isNew ? "Add lesson" : "Save lesson")</button>
+            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-courseId="@Model.CourseId">Cancel</a>
+        </form>
+    </div></div>
+</div></div>
+@functions { static bool VideoEmbed_IsUrl(string s) => s != null && s.StartsWith("http", StringComparison.OrdinalIgnoreCase); }
+@section Scripts {
+    <script>
+        (function () {
+            var sel = document.getElementById("contentType");
+            function sync() {
+                var t = sel.value; // Text=1 Video=2 Pdf=3 File=4
+                document.getElementById("grpContent").style.display = "";
+                document.getElementById("grpUrl").style.display = (t === "2" || t === "3" || t === "4") ? "" : "none";
+                document.getElementById("grpFile").style.display = (t === "3" || t === "4") ? "" : "none";
+                document.getElementById("urlHelp").textContent = t === "2"
+                    ? "YouTube and Vimeo links are embedded; other http(s) links open in a new tab."
+                    : "Optional: link to an external resource instead of uploading a file.";
+            }
+            sel.addEventListener("change", sync); sync();
+        })();
+    </script>
+}

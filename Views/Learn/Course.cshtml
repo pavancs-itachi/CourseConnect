@@ -1,0 +1,66 @@
+@model LearnCourseViewModel
+@{ ViewData["Title"] = Model.Course.Title; var pct = Model.Enrollment.ProgressPercentage; }
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-controller="Student" asp-action="MyCourses">My courses</a></li><li class="breadcrumb-item active" aria-current="page">@Model.Course.Title</li></ol></nav>
+<div class="card mb-4"><div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+        <div><h1 class="h3 mb-1">@Model.Course.Title</h1><div class="text-muted small">by @Model.Course.Instructor.FullName &middot; @Model.Course.Category.Name</div></div>
+        <div class="text-end">@if (Model.Enrollment.IsCompleted) { <span class="badge text-bg-success fs-6"><i class="bi bi-trophy me-1"></i>Completed</span> }</div>
+    </div>
+    <div class="progress mt-3" role="progressbar" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100" style="height:10px"><div class="progress-bar" style="width:@pct.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+    <div class="small text-muted mt-1">@pct.ToString("0.#")% complete</div>
+</div></div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <h2 class="h5">Lessons</h2>
+        @if (!Model.Modules.Any()) { <div class="card"><div class="cc-empty"><i class="bi bi-hourglass"></i><p class="mt-2 mb-0">The instructor is still preparing the lessons.</p></div></div> }
+        @foreach (var m in Model.Modules)
+        {
+            <div class="card mb-3">
+                <div class="card-header bg-white"><strong>@m.Title</strong>@if (!string.IsNullOrEmpty(m.Description)) { <div class="small text-muted">@m.Description</div> }</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var l in m.Lessons)
+                    {
+                        var done = Model.CompletedLessonIds.Contains(l.LessonId);
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <a asp-action="Lesson" asp-route-id="@l.LessonId" class="text-decoration-none">
+                                <i class="bi @(done ? "bi-check-circle-fill text-success" : "bi-circle text-muted") me-2"></i>@l.Title
+                                <span class="badge text-bg-light border ms-2">@l.ContentType</span>
+                            </a>
+                        </li>
+                    }
+                    @if (!m.Lessons.Any()) { <li class="list-group-item small text-muted">No lessons in this module yet.</li> }
+                </ul>
+            </div>
+        }
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-3"><div class="card-body">
+            <h2 class="h5">Quizzes</h2>
+            @if (!Model.Quizzes.Any()) { <p class="small text-muted mb-0">No quizzes in this course.</p> }
+            @foreach (var q in Model.Quizzes)
+            {
+                <div class="border-bottom py-2">
+                    <div class="fw-semibold">@q.Title @if (q.Passed) { <span class="badge text-bg-success">Passed</span> }</div>
+                    <div class="small text-muted">@q.TotalMarks marks &middot; pass at @q.PassingMarks &middot; attempts @q.AttemptsUsed/@q.MaximumAttempts@(q.BestScore.HasValue ? $" · best {q.BestScore}" : "")</div>
+                    @if (q.CanAttempt) { <a class="btn btn-sm btn-primary mt-1" asp-action="Quiz" asp-route-id="@q.QuizId">@(q.AttemptsUsed == 0 ? "Start quiz" : "Try again")</a> }
+                    else if (!q.Ready) { <span class="small text-muted">Not available yet</span> }
+                    else { <span class="small text-muted">No attempts left</span> }
+                </div>
+            }
+        </div></div>
+        <div class="card"><div class="card-body">
+            <h2 class="h5">Assignments</h2>
+            @if (!Model.Assignments.Any()) { <p class="small text-muted mb-0">No assignments in this course.</p> }
+            @foreach (var a in Model.Assignments)
+            {
+                <div class="border-bottom py-2">
+                    <a asp-action="Assignment" asp-route-id="@a.AssignmentId" class="fw-semibold text-decoration-none">@a.Title</a>
+                    <div class="small text-muted">Due @a.DueDate.ToString("dd MMM yyyy HH:mm") UTC</div>
+                    <span class="badge text-bg-@a.StatusBadge">@a.StatusText</span>
+                    @if (a.IsGraded) { <span class="small ms-1">@a.MarksAwarded.Value.ToString("0.##")/@a.MaximumMarks.ToString("0.##")</span> }
+                </div>
+            }
+        </div></div>
+    </div>
+</div>

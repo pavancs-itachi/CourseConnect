@@ -1,0 +1,20 @@
+@model List<HistoryItem>
+@{ ViewData["Title"] = "Learning history"; }
+<h1 class="h3 mb-3">Learning history</h1>
+@if (!Model.Any())
+{
+    <div class="card"><div class="cc-empty"><i class="bi bi-clock-history"></i><p class="mt-2 mb-0">Your activity will appear here as you learn.</p></div></div>
+}
+else
+{
+    <div class="card"><ul class="list-group list-group-flush">
+        @foreach (var h in Model)
+        {
+            <li class="list-group-item d-flex gap-3 align-items-start">
+                <span class="cc-stat-icon" style="width:38px;height:38px;border-radius:10px;background:#eef2ff;color:#4f46e5;display:flex;align-items:center;justify-content:center"><i class="bi @h.Icon"></i></span>
+                <div class="flex-grow-1"><div>@h.Text</div><div class="small text-muted">@h.CourseTitle</div></div>
+                <div class="small text-muted text-nowrap">@h.When.ToString("dd MMM yyyy HH:mm")</div>
+            </li>
+        }
+    </ul></div>
+}

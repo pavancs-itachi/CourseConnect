@@ -1,0 +1,94 @@
+@model HomeViewModel
+@{ ViewData["Title"] = "Learn without limits"; }
+
+<section class="cc-hero">
+    <div class="container-xl">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <h1 class="display-5 fw-bold">Learn new skills with courses built by real instructors</h1>
+                <p class="lead my-3">CourseConnect brings lessons, quizzes, assignments and progress tracking together in one place - so you always know what to learn next.</p>
+                <form asp-controller="Courses" asp-action="Index" method="get" class="input-group input-group-lg mb-3" role="search">
+                    <input type="search" name="search" class="form-control" placeholder="What do you want to learn?" aria-label="Search courses" />
+                    <button class="btn btn-light fw-semibold" type="submit" data-no-loading><i class="bi bi-search me-1"></i>Search</button>
+                </form>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="btn btn-warning btn-lg me-2" asp-controller="Account" asp-action="Register">Start learning free</a>
+                    <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Register" asp-route-role="Instructor">Teach on CourseConnect</a>
+                }
+                else
+                {
+                    <a class="btn btn-warning btn-lg" asp-controller="Account" asp-action="Dashboard"><i class="bi bi-speedometer2 me-1"></i>Go to my dashboard</a>
+                }
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <i class="bi bi-mortarboard-fill" style="font-size:12rem;opacity:.25"></i>
+            </div>
+        </div>
+        <div class="row text-center mt-5 g-3">
+            <div class="col-4"><div class="h2 mb-0">@Model.TotalCourses</div><div class="small">Courses</div></div>
+            <div class="col-4"><div class="h2 mb-0">@Model.TotalStudents</div><div class="small">Students</div></div>
+            <div class="col-4"><div class="h2 mb-0">@Model.TotalInstructors</div><div class="small">Instructors</div></div>
+        </div>
+    </div>
+</section>
+
+<section class="container-xl py-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 class="h3 mb-0">Featured courses</h2>
+        <a asp-controller="Courses" asp-action="Index">View all courses <i class="bi bi-arrow-right"></i></a>
+    </div>
+    @if (!Model.FeaturedCourses.Any())
+    {
+        <div class="cc-empty"><i class="bi bi-journal-x"></i><p class="mt-2">No courses have been published yet. Check back soon!</p></div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var c in Model.FeaturedCourses)
+            {
+                <div class="col">@await Html.PartialAsync("_CourseCard", c)</div>
+            }
+        </div>
+    }
+</section>
+
+<section class="bg-white border-top border-bottom">
+    <div class="container-xl py-5">
+        <h2 class="h3 text-center mb-4">Why learn with CourseConnect</h2>
+        <div class="row g-4 text-center">
+            <div class="col-md-3"><span class="cc-feature-icon mb-3"><i class="bi bi-collection-play"></i></span><h3 class="h6">Structured lessons</h3><p class="small text-muted">Modules and lessons with text, video and downloadable materials.</p></div>
+            <div class="col-md-3"><span class="cc-feature-icon mb-3"><i class="bi bi-patch-question"></i></span><h3 class="h6">Quizzes that count</h3><p class="small text-muted">Auto-graded quizzes with instant results and attempt limits.</p></div>
+            <div class="col-md-3"><span class="cc-feature-icon mb-3"><i class="bi bi-clipboard-check"></i></span><h3 class="h6">Real feedback</h3><p class="small text-muted">Submit assignments and get marks and feedback from instructors.</p></div>
+            <div class="col-md-3"><span class="cc-feature-icon mb-3"><i class="bi bi-graph-up-arrow"></i></span><h3 class="h6">Track your progress</h3><p class="small text-muted">See exactly how far you are in every course you enroll in.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="container-xl py-5">
+    <h2 class="h3 mb-3">Browse by category</h2>
+    <div class="row row-cols-2 row-cols-md-3 g-3">
+        @foreach (var cat in Model.Categories)
+        {
+            <div class="col">
+                <a class="card h-100 text-decoration-none cc-card" asp-controller="Courses" asp-action="Index" asp-route-categoryId="@cat.CategoryId">
+                    <div class="card-body">
+                        <div class="fw-semibold text-dark"><i class="bi bi-folder2-open text-primary me-2"></i>@cat.Name</div>
+                        <div class="small text-muted">@cat.CourseCount course@(cat.CourseCount == 1 ? "" : "s")</div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <section class="cc-hero text-center">
+        <div class="container-xl">
+            <h2 class="fw-bold">Ready to start your learning journey?</h2>
+            <p class="lead">Create a free account in less than a minute.</p>
+            <a class="btn btn-warning btn-lg" asp-controller="Account" asp-action="Register">Join CourseConnect</a>
+        </div>
+    </section>
+}

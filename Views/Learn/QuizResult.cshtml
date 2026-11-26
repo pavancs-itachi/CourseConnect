@@ -1,0 +1,19 @@
+@model QuizResultViewModel
+@{ ViewData["Title"] = "Quiz result"; var passed = Model.Attempt.IsPassed; }
+<div class="row justify-content-center"><div class="col-lg-6">
+    <div class="card text-center"><div class="card-body p-4">
+        <i class="bi @(passed ? "bi-emoji-smile text-success" : "bi-emoji-neutral text-warning")" style="font-size:3.5rem"></i>
+        <h1 class="h3 mt-2">@Model.Quiz.Title</h1>
+        <span class="badge fs-6 text-bg-@(passed ? "success" : "danger")">@(passed ? "Passed" : "Not passed")</span>
+        <div class="row my-4">
+            <div class="col-4"><div class="h3 mb-0">@Model.Attempt.Score / @Model.Attempt.TotalMarksAtAttempt</div><div class="small text-muted">Score</div></div>
+            <div class="col-4"><div class="h3 mb-0">@Model.Percentage.ToString("0.#")%</div><div class="small text-muted">Percentage</div></div>
+            <div class="col-4"><div class="h3 mb-0">@Model.Quiz.PassingMarks</div><div class="small text-muted">Pass mark</div></div>
+        </div>
+        <p class="small text-muted">Attempt @Model.AttemptsUsed of @Model.Quiz.MaximumAttempts &middot; submitted @Model.Attempt.AttemptedAt.ToString("dd MMM yyyy HH:mm") UTC</p>
+        <div class="d-flex justify-content-center gap-2">
+            @if (!passed && Model.CanRetry) { <a class="btn btn-primary" asp-action="Quiz" asp-route-id="@Model.Quiz.QuizId">Try again</a> }
+            <a class="btn btn-outline-primary" asp-action="Course" asp-route-id="@Model.Quiz.CourseId">Back to course</a>
+        </div>
+    </div></div>
+</div></div>

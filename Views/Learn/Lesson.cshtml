@@ -1,0 +1,74 @@
+@model LessonViewModel
+@{ ViewData["Title"] = Model.Lesson.Title; var l = Model.Lesson; }
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a asp-controller="Student" asp-action="MyCourses">My courses</a></li>
+    <li class="breadcrumb-item"><a asp-action="Course" asp-route-id="@Model.Course.CourseId">@Model.Course.Title</a></li>
+    <li class="breadcrumb-item active" aria-current="page">@l.Title</li>
+</ol></nav>
+
+<div class="row justify-content-center"><div class="col-xl-9">
+    <div class="card"><div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div><div class="small text-muted">@l.Module.Title</div><h1 class="h3">@l.Title</h1></div>
+            @if (Model.IsCompleted) { <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>Completed</span> }
+        </div>
+        <hr />
+
+        @if (l.ContentType == LessonContentType.Video)
+        {
+            @if (!string.IsNullOrEmpty(Model.EmbedUrl))
+            {
+                <div class="ratio ratio-16x9 mb-3">
+                    <iframe src="@Model.EmbedUrl" title="@l.Title" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
+            }
+            else if (Model.IsExternalResource)
+            {
+                <a class="btn btn-outline-primary mb-3" href="@l.ResourcePathOrUrl" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right me-1"></i>Open video in a new tab</a>
+            }
+        }
+        else if (l.ContentType == LessonContentType.Pdf || l.ContentType == LessonContentType.File)
+        {
+            if (Model.IsExternalResource)
+            {
+                <a class="btn btn-primary mb-3" href="@l.ResourcePathOrUrl" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right me-1"></i>Open study material</a>
+            }
+            else if (!string.IsNullOrEmpty(l.ResourcePathOrUrl))
+            {
+                <a class="btn btn-primary mb-3" asp-controller="Files" asp-action="Material" asp-route-id="@l.LessonId"><i class="bi bi-download me-1"></i>Download study material</a>
+            }
+        }
+
+        @if (!string.IsNullOrWhiteSpace(l.Content))
+        {
+            <div class="cc-lesson-content">@l.Content</div>
+        }
+
+        <hr />
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+                @if (Model.Previous != null) { <a class="btn btn-outline-secondary" asp-action="Lesson" asp-route-id="@Model.Previous.LessonId"><i class="bi bi-arrow-left me-1"></i>Previous</a> }
+            </div>
+            <div class="d-flex gap-2">
+                @if (Model.IsCompleted)
+                {
+                    <form asp-action="SetLessonCompletion" method="post"><input type="hidden" name="id" value="@l.LessonId" /><input type="hidden" name="completed" value="false" /><button class="btn btn-outline-secondary" type="submit">Mark as not completed</button></form>
+                }
+                else
+                {
+                    <form asp-action="SetLessonCompletion" method="post">
+                        <input type="hidden" name="id" value="@l.LessonId" /><input type="hidden" name="completed" value="true" />
+                        <button class="btn btn-success" type="submit"><i class="bi bi-check2-circle me-1"></i>Mark as completed</button>
+                    </form>
+                }
+                @if (Model.Next != null)
+                {
+                    <form asp-action="SetLessonCompletion" method="post">
+                        <input type="hidden" name="id" value="@l.LessonId" /><input type="hidden" name="completed" value="true" /><input type="hidden" name="nextLessonId" value="@Model.Next.LessonId" />
+                        <button class="btn btn-primary" type="submit">Complete &amp; next<i class="bi bi-arrow-right ms-1"></i></button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div></div>
+</div></div>

@@ -1,0 +1,28 @@
+@model InstructorEnrollmentsViewModel
+@{ ViewData["Title"] = "Enrolled students"; var search = ViewData["Search"] as string; }
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-action="Courses">My courses</a></li><li class="breadcrumb-item active">@Model.Course.Title</li></ol></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Enrolled students <span class="badge text-bg-light border">@Model.Students.TotalCount</span></h1>
+    <form method="get" asp-action="Enrollments" class="d-flex" role="search"><input type="hidden" name="id" value="@Model.Course.CourseId" /><input type="search" name="search" value="@search" class="form-control form-control-sm me-1" placeholder="Search students" aria-label="Search students" /><button class="btn btn-sm btn-outline-secondary" type="submit" data-no-loading><i class="bi bi-search"></i></button></form>
+</div>
+@if (!Model.Students.Any())
+{
+    <div class="card"><div class="cc-empty"><i class="bi bi-people"></i><p class="mt-2 mb-0">No students found.</p></div></div>
+}
+else
+{
+    <div class="card"><div class="table-responsive"><table class="table mb-0">
+        <thead class="table-light"><tr><th>Student</th><th>Email</th><th>Enrolled (UTC)</th><th style="min-width:180px">Progress</th><th>Status</th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Students)
+        {
+            <tr>
+                <td class="fw-semibold">@s.FullName</td><td>@s.Email</td><td>@s.EnrollmentDate.ToString("dd MMM yyyy")</td>
+                <td><div class="progress" role="progressbar" aria-valuenow="@s.Progress" aria-valuemin="0" aria-valuemax="100" style="height:8px"><div class="progress-bar" style="width:@s.Progress.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div></div><span class="small text-muted">@s.Progress.ToString("0.#")%</span></td>
+                <td>@if (s.IsCompleted) { <span class="badge text-bg-success">Completed</span> } else { <span class="badge text-bg-primary">In progress</span> }</td>
+            </tr>
+        }
+        </tbody>
+    </table></div></div>
+    @await Html.PartialAsync("_Pager", new PagerViewModel(Model.Students.PageIndex, Model.Students.TotalPages, "Enrollments", "Instructor", new Dictionary<string, object> { ["id"] = Model.Course.CourseId, ["search"] = search }))
+}

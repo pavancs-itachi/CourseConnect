@@ -1,0 +1,48 @@
+@model AdminCoursesViewModel
+@{ ViewData["Title"] = "Manage courses"; }
+<h1 class="h3 mb-3">Manage courses</h1>
+<form method="get" asp-action="Courses" class="card card-body mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6"><label for="s" class="form-label small mb-1">Search</label><input id="s" type="search" name="search" value="@Model.Search" class="form-control" placeholder="Course or instructor" /></div>
+        <div class="col-md-4"><label for="st" class="form-label small mb-1">Status</label>
+            <select id="st" name="status" class="form-select"><option value="">All</option>@foreach (var s in Enum.GetValues<CourseStatus>()) { <option value="@s" selected="@(Model.Status == s.ToString())">@UiHelpers.StatusText(s)</option> }</select></div>
+        <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit" data-no-loading>Filter</button></div>
+    </div>
+</form>
+@if (!Model.Courses.Any())
+{
+    <div class="card"><div class="cc-empty"><i class="bi bi-journal-x"></i><p class="mt-2 mb-0">No courses found.</p></div></div>
+}
+else
+{
+    <div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+        <thead class="table-light"><tr><th>Course</th><th>Instructor</th><th>Category</th><th>Status</th><th>Lessons</th><th>Students</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var c in Model.Courses)
+        {
+            <tr>
+                <td class="fw-semibold"><a asp-controller="Courses" asp-action="Details" asp-route-id="@c.CourseId" class="text-decoration-none">@c.Title</a></td>
+                <td>@c.InstructorName</td><td>@c.CategoryName</td>
+                <td><span class="badge text-bg-@UiHelpers.StatusBadge(c.Status)">@UiHelpers.StatusText(c.Status)</span></td>
+                <td>@c.LessonCount</td><td>@c.Enrollments</td>
+                <td class="text-end text-nowrap">
+                    @if (c.Status == CourseStatus.PendingApproval)
+                    {
+                        <form asp-action="Approve" asp-route-id="@c.CourseId" method="post" class="d-inline"><input type="hidden" name="returnTo" value="courses" /><button class="btn btn-sm btn-success" type="submit">Approve</button></form>
+                    }
+                    @if (c.IsPublished)
+                    {
+                        <form asp-action="Unpublish" asp-route-id="@c.CourseId" method="post" class="d-inline" data-confirm="Unpublish this course?"><button class="btn btn-sm btn-outline-warning" type="submit">Unpublish</button></form>
+                    }
+                    else if (c.Status != CourseStatus.PendingApproval)
+                    {
+                        <form asp-action="Publish" asp-route-id="@c.CourseId" method="post" class="d-inline"><button class="btn btn-sm btn-outline-success" type="submit">Publish</button></form>
+                    }
+                    <form asp-action="DeleteCourse" asp-route-id="@c.CourseId" method="post" class="d-inline" data-confirm="Delete this course permanently?"><button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete course"><i class="bi bi-trash"></i></button></form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table></div></div>
+    @await Html.PartialAsync("_Pager", new PagerViewModel(Model.Courses.PageIndex, Model.Courses.TotalPages, "Courses", "Admin", new Dictionary<string, object> { ["search"] = Model.Search, ["status"] = Model.Status }))
+}

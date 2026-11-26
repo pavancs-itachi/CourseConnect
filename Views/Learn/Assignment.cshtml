@@ -1,0 +1,65 @@
+@model AssignmentSubmitViewModel
+@{ ViewData["Title"] = Model.Assignment.Title; var a = Model.Assignment; var s = Model.Existing; }
+<a asp-action="Course" asp-route-id="@a.CourseId" class="small"><i class="bi bi-arrow-left"></i> Back to course</a>
+<div class="row g-4 mt-1">
+    <div class="col-lg-7">
+        <div class="card mb-3"><div class="card-body">
+            <h1 class="h3">@a.Title</h1>
+            <div class="small text-muted mb-3">@a.Course.Title</div>
+            <p style="white-space:pre-wrap">@a.Description</p>
+            <div class="d-flex gap-4 small">
+                <span><i class="bi bi-calendar-event me-1"></i>Due <strong>@a.DueDate.ToString("dd MMM yyyy HH:mm")</strong> UTC @if (Model.IsPastDue) { <span class="badge text-bg-danger">Past due</span> }</span>
+                <span><i class="bi bi-star me-1"></i>Max marks <strong>@a.MaximumMarks.ToString("0.##")</strong></span>
+            </div>
+        </div></div>
+
+        @if (s != null && s.MarksAwarded.HasValue)
+        {
+            <div class="card border-success mb-3"><div class="card-body">
+                <h2 class="h5 text-success"><i class="bi bi-award me-1"></i>Graded: @s.MarksAwarded.Value.ToString("0.##") / @a.MaximumMarks.ToString("0.##")</h2>
+                @if (!string.IsNullOrEmpty(s.Feedback)) { <div><strong>Instructor feedback</strong><p style="white-space:pre-wrap" class="mb-0">@s.Feedback</p></div> }
+                else { <p class="text-muted mb-0">No written feedback.</p> }
+            </div></div>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <h2 class="h5">Your submission</h2>
+            @if (s != null)
+            {
+                <p class="small text-muted">Submitted @s.SubmittedAt.ToString("dd MMM yyyy HH:mm") UTC @if (s.IsLate) { <span class="badge text-bg-danger">Late</span> }</p>
+                @if (!string.IsNullOrEmpty(s.AttachmentPath))
+                {
+                    <p><i class="bi bi-paperclip me-1"></i><a asp-controller="Files" asp-action="Submission" asp-route-id="@s.SubmissionId">Download your attachment</a></p>
+                }
+            }
+
+            @if (Model.CanSubmit)
+            {
+                <form asp-action="SubmitAssignment" method="post" enctype="multipart/form-data" novalidate>
+                    <input type="hidden" asp-for="AssignmentId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                    <div class="mb-3">
+                        <label asp-for="SubmissionText" class="form-label"></label>
+                        <textarea asp-for="SubmissionText" rows="6" class="form-control"></textarea>
+                        <span asp-validation-for="SubmissionText" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Attachment" class="form-label"></label>
+                        <input asp-for="Attachment" type="file" class="form-control" accept=".pdf,.txt,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.jpg,.jpeg,.png" />
+                        <div class="form-text">PDF, Office documents, TXT, ZIP or images, up to 10 MB.</div>
+                        <span asp-validation-for="Attachment" class="text-danger small"></span>
+                    </div>
+                    @if (Model.IsPastDue) { <div class="alert alert-warning py-2 small">The deadline has passed. Your submission will be marked as late.</div> }
+                    <button type="submit" class="btn btn-primary">@(s == null ? "Submit assignment" : "Update submission")</button>
+                </form>
+            }
+            else
+            {
+                <p class="text-muted small mb-0">This submission has been graded and is now locked.</p>
+                @if (!string.IsNullOrEmpty(s.SubmissionText)) { <hr /><div style="white-space:pre-wrap" class="small">@s.SubmissionText</div> }
+            }
+        </div></div>
+    </div>
+</div>

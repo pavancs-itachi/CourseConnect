@@ -1,0 +1,61 @@
+@model UsersViewModel
+@{ ViewData["Title"] = "Manage users"; }
+<h1 class="h3 mb-3">Manage users</h1>
+<form method="get" asp-action="Users" class="card card-body mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5"><label for="s" class="form-label small mb-1">Search</label><input id="s" type="search" name="search" value="@Model.Search" class="form-control" placeholder="Name or email" /></div>
+        <div class="col-md-3"><label for="r" class="form-label small mb-1">Role</label>
+            <select id="r" name="role" class="form-select"><option value="">All roles</option>@foreach (var r in AppRoles.All) { <option value="@r" selected="@(Model.Role == r)">@r</option> }</select></div>
+        <div class="col-md-2"><label for="st" class="form-label small mb-1">Status</label>
+            <select id="st" name="status" class="form-select"><option value="">Any</option><option value="active" selected="@(Model.Status == "active")">Active</option><option value="inactive" selected="@(Model.Status == "inactive")">Inactive</option></select></div>
+        <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit" data-no-loading>Filter</button></div>
+    </div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>User</th><th>Role</th><th>Status</th><th>Joined</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    @foreach (var u in Model.Users)
+    {
+        <tr>
+            <td><div class="fw-semibold">@u.FullName @if (u.IsSelf) { <span class="badge text-bg-light border">You</span> }</div><div class="small text-muted">@u.Email</div></td>
+            <td><span class="badge text-bg-@(u.IsAdmin ? "danger" : u.Role == "Instructor" ? "primary" : "secondary")">@(u.Role ?? "None")</span></td>
+            <td>@if (!u.IsActive) { <span class="badge text-bg-secondary">Deactivated</span> } else if (u.IsSuspended) { <span class="badge text-bg-warning">Suspended until @u.LockoutEnd.Value.ToString("dd MMM yyyy")</span> } else { <span class="badge text-bg-success">Active</span> }</td>
+            <td class="small">@u.CreatedAt.ToString("dd MMM yyyy")</td>
+            <td class="text-end">
+                @if (u.IsAdmin || u.IsSelf) { <span class="small text-muted">Protected</span> }
+                else
+                {
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Manage</button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            @if (u.IsActive)
+                            {
+                                <li><form asp-action="SetActive" method="post" data-confirm="Deactivate @u.FullName? They will be signed out and unable to log in."><input type="hidden" name="id" value="@u.Id" /><input type="hidden" name="active" value="false" /><button class="dropdown-item" type="submit">Deactivate</button></form></li>
+                            }
+                            else
+                            {
+                                <li><form asp-action="SetActive" method="post"><input type="hidden" name="id" value="@u.Id" /><input type="hidden" name="active" value="true" /><button class="dropdown-item" type="submit">Activate</button></form></li>
+                            }
+                            @if (u.IsSuspended)
+                            {
+                                <li><form asp-action="Unsuspend" method="post"><input type="hidden" name="id" value="@u.Id" /><button class="dropdown-item" type="submit">Lift suspension</button></form></li>
+                            }
+                            else
+                            {
+                                <li><form asp-action="Suspend" method="post" data-confirm="Suspend @u.FullName for 7 days?"><input type="hidden" name="id" value="@u.Id" /><input type="hidden" name="days" value="7" /><button class="dropdown-item" type="submit">Suspend 7 days</button></form></li>
+                            }
+                            <li><hr class="dropdown-divider" /></li>
+                            @foreach (var role in AppRoles.SelfRegistrable.Where(r => r != u.Role))
+                            {
+                                <li><form asp-action="ChangeRole" method="post" data-confirm="Change @u.FullName to @role?"><input type="hidden" name="id" value="@u.Id" /><input type="hidden" name="role" value="@role" /><button class="dropdown-item" type="submit">Make @role</button></form></li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table></div></div>
+@if (!Model.Users.Any()) { <div class="cc-empty"><i class="bi bi-people"></i><p class="mt-2 mb-0">No users match your filters.</p></div> }
+@await Html.PartialAsync("_Pager", new PagerViewModel(Model.Users.PageIndex, Model.Users.TotalPages, "Users", "Admin", new Dictionary<string, object> { ["search"] = Model.Search, ["role"] = Model.Role, ["status"] = Model.Status }))

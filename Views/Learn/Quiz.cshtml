@@ -1,0 +1,33 @@
+@model QuizTakeViewModel
+@{ ViewData["Title"] = Model.Title; var n = 0; }
+<div class="row justify-content-center"><div class="col-xl-8">
+    <a asp-action="Course" asp-route-id="@Model.CourseId" class="small"><i class="bi bi-arrow-left"></i> Back to course</a>
+    <div class="card mt-2 mb-3"><div class="card-body">
+        <h1 class="h3">@Model.Title</h1>
+        @if (!string.IsNullOrEmpty(Model.Description)) { <p class="text-muted">@Model.Description</p> }
+        <div class="d-flex flex-wrap gap-3 small">
+            <span><i class="bi bi-list-check me-1"></i>@Model.Questions.Count questions</span>
+            <span><i class="bi bi-star me-1"></i>@Model.TotalMarks total marks</span>
+            <span><i class="bi bi-check2-circle me-1"></i>Pass mark: @Model.PassingMarks</span>
+            <span><i class="bi bi-arrow-repeat me-1"></i>Attempt @(Model.AttemptsUsed + 1) of @Model.MaximumAttempts</span>
+        </div>
+    </div></div>
+
+    <form asp-action="SubmitQuiz" asp-route-id="@Model.QuizId" method="post" data-confirm="Submit your answers? You cannot change them after submitting.">
+        @foreach (var q in Model.Questions)
+        {
+            n++;
+            <fieldset class="card mb-3"><div class="card-body">
+                <legend class="h6">@n. @q.Text <span class="badge text-bg-light border ms-1">@q.Marks mark@(q.Marks == 1 ? "" : "s")</span></legend>
+                @foreach (var (key, text) in new[] { ("A", q.OptionA), ("B", q.OptionB), ("C", q.OptionC), ("D", q.OptionD) })
+                {
+                    <label class="cc-quiz-option mb-2">
+                        <input type="radio" class="form-check-input me-2" name="@("q_" + q.QuestionId)" value="@key" />
+                        <span><strong>@key.</strong> @text</span>
+                    </label>
+                }
+            </div></fieldset>
+        }
+        <button type="submit" class="btn btn-primary btn-lg">Submit quiz</button>
+    </form>
+</div></div>

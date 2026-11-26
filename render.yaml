@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: courseconnect
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        value: Data Source=/app/CourseConnect.db
+      - key: SeedAdmin__Email
+        value: admin@courseconnect.local
+      - key: SeedAdmin__Password
+        generateValue: true
+      - key: SeedAdmin__FullName
+        value: Platform Administrator
+      - key: Seed__SamplePassword
+        generateValue: true

@@ -1,0 +1,42 @@
+@model ProfileViewModel
+@{ ViewData["Title"] = "My profile"; }
+<div class="row justify-content-center"><div class="col-lg-8">
+    <h1 class="h3 mb-3">My profile</h1>
+    <div class="card"><div class="card-body p-4">
+        <form asp-action="Profile" method="post" enctype="multipart/form-data" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
+                {
+                    <img src="@Model.ProfileImagePath" class="cc-avatar cc-avatar-lg" alt="Profile picture" />
+                }
+                else
+                {
+                    <span class="cc-avatar cc-avatar-lg" aria-hidden="true">@UiHelpers.Initials(Model.FullName)</span>
+                }
+                <div>
+                    <div class="fw-semibold">@Model.Email</div>
+                    <span class="badge text-bg-primary">@Model.Role</span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ProfileImage" class="form-label"></label>
+                <input asp-for="ProfileImage" type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                <div class="form-text">JPG, PNG, GIF or WebP, up to 2 MB.</div>
+                <span asp-validation-for="ProfileImage" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a class="btn btn-outline-secondary" asp-action="ChangePassword">Change password</a>
+        </form>
+    </div></div>
+</div></div>

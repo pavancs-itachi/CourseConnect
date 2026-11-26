@@ -1,0 +1,57 @@
+@model ContentManageViewModel
+@{ ViewData["Title"] = "Modules and lessons"; var c = Model.Course; }
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-controller="Instructor" asp-action="Courses">My courses</a></li><li class="breadcrumb-item active">@c.Title</li></ol></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Modules &amp; lessons</h1>
+    <div class="btn-group btn-group-sm">
+        <a class="btn btn-outline-primary" asp-controller="InstructorAssessment" asp-action="Quizzes" asp-route-courseId="@c.CourseId"><i class="bi bi-patch-question me-1"></i>Quizzes</a>
+        <a class="btn btn-outline-primary" asp-controller="InstructorAssessment" asp-action="Assignments" asp-route-courseId="@c.CourseId"><i class="bi bi-clipboard-check me-1"></i>Assignments</a>
+        <a class="btn btn-outline-primary" asp-controller="Instructor" asp-action="EditCourse" asp-route-id="@c.CourseId"><i class="bi bi-pencil me-1"></i>Course details</a>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        @if (!Model.Modules.Any())
+        {
+            <div class="card"><div class="cc-empty"><i class="bi bi-collection"></i><p class="mt-2 mb-0">No modules yet. Add your first module using the form.</p></div></div>
+        }
+        @foreach (var m in Model.Modules)
+        {
+            <div class="card mb-3">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <div><strong>@m.DisplayOrder. @m.Title</strong>@if (!string.IsNullOrEmpty(m.Description)) { <div class="small text-muted">@m.Description</div> }</div>
+                    <div class="btn-group btn-group-sm">
+                        <a class="btn btn-outline-primary" asp-action="CreateLesson" asp-route-moduleId="@m.ModuleId"><i class="bi bi-plus-lg"></i> Lesson</a>
+                        <a class="btn btn-outline-secondary" asp-action="EditModule" asp-route-id="@m.ModuleId" aria-label="Edit module"><i class="bi bi-pencil"></i></a>
+                        <form asp-action="DeleteModule" asp-route-id="@m.ModuleId" method="post" data-confirm="Delete this module and all of its lessons?"><button class="btn btn-outline-danger" type="submit" aria-label="Delete module" style="border-top-left-radius:0;border-bottom-left-radius:0"><i class="bi bi-trash"></i></button></form>
+                    </div>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var l in m.Lessons)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><span class="text-muted me-2">@l.DisplayOrder.</span>@l.Title <span class="badge text-bg-light border ms-1">@l.ContentType</span></span>
+                            <span class="btn-group btn-group-sm">
+                                <a class="btn btn-outline-secondary" asp-action="EditLesson" asp-route-id="@l.LessonId" aria-label="Edit lesson"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="DeleteLesson" asp-route-id="@l.LessonId" method="post" data-confirm="Delete this lesson?"><button class="btn btn-outline-danger" type="submit" aria-label="Delete lesson" style="border-top-left-radius:0;border-bottom-left-radius:0"><i class="bi bi-trash"></i></button></form>
+                            </span>
+                        </li>
+                    }
+                    @if (!m.Lessons.Any()) { <li class="list-group-item small text-muted">No lessons yet.</li> }
+                </ul>
+            </div>
+        }
+    </div>
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body">
+            <h2 class="h5">Add a module</h2>
+            <form asp-action="CreateModule" method="post">
+                <input type="hidden" name="CourseId" value="@c.CourseId" />
+                <div class="mb-3"><label for="mTitle" class="form-label">Title</label><input id="mTitle" name="Title" class="form-control" maxlength="150" required /></div>
+                <div class="mb-3"><label for="mDesc" class="form-label">Description</label><textarea id="mDesc" name="Description" class="form-control" rows="2" maxlength="1000"></textarea></div>
+                <div class="mb-3"><label for="mOrder" class="form-label">Display order</label><input id="mOrder" name="DisplayOrder" type="number" min="0" max="1000" class="form-control" value="@Model.NewModule.DisplayOrder" /></div>
+                <button type="submit" class="btn btn-primary w-100">Add module</button>
+            </form>
+        </div></div>
+    </div>
+</div>

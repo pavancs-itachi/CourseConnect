@@ -1,0 +1,29 @@
+@model QuizzesViewModel
+@{ ViewData["Title"] = "Manage quizzes"; var c = Model.Course; }
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-controller="Instructor" asp-action="Courses">My courses</a></li><li class="breadcrumb-item"><a asp-controller="InstructorContent" asp-action="Index" asp-route-courseId="@c.CourseId">@c.Title</a></li><li class="breadcrumb-item active">Quizzes</li></ol></nav>
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Quizzes</h1><a class="btn btn-primary btn-sm" asp-action="CreateQuiz" asp-route-courseId="@c.CourseId"><i class="bi bi-plus-lg me-1"></i>New quiz</a></div>
+@if (!Model.Quizzes.Any())
+{
+    <div class="card"><div class="cc-empty"><i class="bi bi-patch-question"></i><p class="mt-2 mb-0">No quizzes yet.</p></div></div>
+}
+else
+{
+    <div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+        <thead class="table-light"><tr><th>Title</th><th>Questions</th><th>Total marks</th><th>Pass marks</th><th>Max attempts</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var q in Model.Quizzes)
+        {
+            var ready = q.Questions.Any() && q.PassingMarks <= q.TotalMarks;
+            <tr>
+                <td class="fw-semibold">@q.Title</td><td>@q.Questions.Count</td><td>@q.TotalMarks</td><td>@q.PassingMarks</td><td>@q.MaximumAttempts</td>
+                <td>@if (ready) { <span class="badge text-bg-success">Ready</span> } else { <span class="badge text-bg-warning">Needs attention</span> }</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Questions" asp-route-quizId="@q.QuizId">Questions</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="EditQuiz" asp-route-id="@q.QuizId">Settings</a>
+                    <form asp-action="DeleteQuiz" asp-route-id="@q.QuizId" method="post" class="d-inline" data-confirm="Delete this quiz and all attempts?"><button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete quiz"><i class="bi bi-trash"></i></button></form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table></div></div>
+}

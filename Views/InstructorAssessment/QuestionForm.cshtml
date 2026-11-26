@@ -1,0 +1,13 @@
+@model QuestionFormViewModel
+@{ ViewData["Title"] = "Edit question"; }
+<div class="row justify-content-center"><div class="col-lg-7">
+    <h1 class="h3 mb-3">Edit question</h1>
+    <div class="card"><div class="card-body p-4">
+        <form asp-action="EditQuestion" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            @await Html.PartialAsync("_QuestionFields", Model)
+            <button class="btn btn-primary" type="submit">Save question</button>
+            <a class="btn btn-outline-secondary" asp-action="Questions" asp-route-quizId="@Model.QuizId">Cancel</a>
+        </form>
+    </div></div>
+</div></div>

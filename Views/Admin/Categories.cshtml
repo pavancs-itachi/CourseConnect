@@ -1,0 +1,31 @@
+@model CategoriesViewModel
+@{ ViewData["Title"] = "Categories"; }
+<h1 class="h3 mb-3">Course categories</h1>
+<div class="row g-4">
+    <div class="col-lg-8"><div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+        <thead class="table-light"><tr><th>Name</th><th>Description</th><th>Courses</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var c in Model.Categories)
+        {
+            <tr>
+                <td class="fw-semibold">@c.Name</td><td class="small text-muted">@c.Description</td><td>@c.CourseCount</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="EditCategory" asp-route-id="@c.CategoryId">Edit</a>
+                    <form asp-action="DeleteCategory" asp-route-id="@c.CategoryId" method="post" class="d-inline" data-confirm="Delete category '@c.Name'?"><button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete"><i class="bi bi-trash"></i></button></form>
+                </td>
+            </tr>
+        }
+        @if (!Model.Categories.Any()) { <tr><td colspan="4" class="text-center text-muted py-4">No categories yet.</td></tr> }
+        </tbody>
+    </table></div></div></div>
+    <div class="col-lg-4"><div class="card"><div class="card-body">
+        <h2 class="h5">Add category</h2>
+        <form asp-action="CreateCategory" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <div class="mb-3"><label asp-for="Form.Name" class="form-label">Name</label><input name="Name" id="Form_Name" value="@Model.Form.Name" class="form-control" maxlength="80" required />
+                <span class="text-danger small">@Html.ValidationMessage("Name")</span></div>
+            <div class="mb-3"><label for="Form_Description" class="form-label">Description</label><textarea name="Description" id="Form_Description" class="form-control" rows="3" maxlength="500">@Model.Form.Description</textarea></div>
+            <button class="btn btn-primary w-100" type="submit">Add category</button>
+        </form>
+    </div></div></div>
+</div>
